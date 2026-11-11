@@ -22,6 +22,7 @@ Serve **Java 21 (Temurin JDK)** installato: [adoptium.net](https://adoptium.net/
 ```bash
 git clone https://github.com/DignaniMarco/rpg122627.git
 cd rpg122627
+./gradlew build
 ./gradlew run
 ```
 
@@ -29,6 +30,7 @@ cd rpg122627
 ```powershell
 git clone https://github.com/DignaniMarco/rpg122627.git
 cd rpg122627
+.\gradlew.bat build
 .\gradlew.bat run
 ```
 
@@ -58,6 +60,17 @@ La documentazione estesa del progetto è nella **[Wiki del repository](https://g
 - **Jackson Databind** 2.22.4 — persistenza JSON
 - **JUnit** 5 (Jupiter) — testing
 - **Gradle** 9.6 (Kotlin DSL) — build tool
+
+## 🤖 Dichiarazione di uso di strumenti di AI
+
+Nella realizzazione di questo progetto sono stati utilizzati strumenti di intelligenza artificiale:
+
+- **Claude** (Anthropic) — collaborazione iterativa su progettazione, scrittura di codice, debugging, test e documentazione. Ogni snippet generato è stato riletto, compreso e integrato manualmente nel codice. Nessuna modifica è stata applicata automaticamente dall'IA.
+- **Gemini** (Google) — generazione degli sprite dei personaggi, degli oggetti, delle porte dei bivi e degli sfondi delle stanze tramite prompt dettagliati.
+
+L'autore si assume la responsabilità di ogni riga di codice e di ogni contenuto presente nel repository.
+
+La **dichiarazione estesa** con metodologia d'uso, criteri di accettazione e contributo autoriale è nella [Sezione 12 della Wiki](https://github.com/DignaniMarco/rpg122627/wiki#12-dichiarazione-di-uso-dellia).
 
 ## 👤 Autore
 
