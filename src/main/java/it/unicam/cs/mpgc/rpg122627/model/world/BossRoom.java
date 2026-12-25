@@ -47,4 +47,6 @@ public class BossRoom implements Room {
 
     @Override
     public String getBackgroundName() { return "room_boss"; }
+    @Override
+    public boolean allowsFlee() { return false; }
 }

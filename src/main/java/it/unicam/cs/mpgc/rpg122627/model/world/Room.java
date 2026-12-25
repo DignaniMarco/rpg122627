@@ -45,4 +45,14 @@ public interface Room {
     default String getBackgroundName() {
         return null;
     }
+
+    /**
+     * @return true se l'eroe può tentare la fuga da un combattimento in
+     *         questa stanza. Default true; la stanza del boss finale lo
+     *         disabilita: dopo una fuga non ci sarebbe una stanza
+     *         successiva e la partita resterebbe bloccata.
+     */
+    default boolean allowsFlee() {
+        return true;
+    }
 }

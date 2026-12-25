@@ -167,8 +167,13 @@ public class Game {
     public GameUpdate playerAttack()                  { return executePlayerAction(ATTACK); }
     public GameUpdate playerDefend()                  { return executePlayerAction(DEFEND); }
     public GameUpdate playerUseItem(Consumable item)  { return executePlayerAction(new UseItemAction(item)); }
-    public GameUpdate playerFlee()                    { return executePlayerAction(new FleeAction()); }
-
+    public GameUpdate playerFlee() {
+        if (status == GameStatus.IN_COMBAT && !getCurrentRoom().allowsFlee()) {
+            return new GameUpdate(status, "Non c'è via di fuga: devi affrontare "
+                    + currentCombat.getEnemy().getName() + "!");
+        }
+        return executePlayerAction(new FleeAction());
+    }
     public GameUpdate enemyTurn() {
         if (status != GameStatus.IN_COMBAT) {
             throw new IllegalStateException("enemyTurn requires IN_COMBAT, current is " + status);
