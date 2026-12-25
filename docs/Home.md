@@ -1053,7 +1053,7 @@ L'IA è stata per me uno strumento potente ma non autonomo: un collaboratore con
 |---|---|---|---|
 | **Java** | 21 (Temurin JDK) | Linguaggio di sviluppo | [adoptium.net](https://adoptium.net/) |
 | **JavaFX** | 21.0.8 | Framework GUI | [openjfx.io](https://openjfx.io/) |
-| **Jackson Databind** | 2.22.4 | Serializzazione JSON | [github.com/FasterXML/jackson](https://github.com/FasterXML/jackson) |
+| **Jackson Databind** | 2.23.1 | Serializzazione JSON | [github.com/FasterXML/jackson](https://github.com/FasterXML/jackson) |
 | **JUnit** | 5 (Jupiter) | Framework di test | [junit.org/junit5](https://junit.org/junit5/) |
 | **Gradle** | 9.6 (Kotlin DSL) | Build tool | [gradle.org](https://gradle.org/) |
 | **IntelliJ IDEA** | Ultimate 2026.2.3 | IDE | [jetbrains.com/idea](https://www.jetbrains.com/idea/) |

@@ -57,7 +57,7 @@ La documentazione estesa del progetto è nella **[Wiki del repository](https://g
 
 - **Java** 21 (Temurin JDK)
 - **JavaFX** 21.0.8 — framework GUI
-- **Jackson Databind** 2.22.4 — persistenza JSON
+- **Jackson Databind** 2.23.1 — persistenza JSON
 - **JUnit** 5 (Jupiter) — testing
 - **Gradle** 9.6 (Kotlin DSL) — build tool
 
