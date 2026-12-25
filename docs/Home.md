@@ -25,7 +25,7 @@
 
 **A casa del Drago** è un dungeon crawler a turni con interfaccia grafica, sviluppato come progetto d'esame per il corso di *Modellazione e Gestione della Conoscenza / Metodologie di Programmazione* presso UNICAM. Il giocatore impersona Marco l'Intrepido, un avventuriero che si fa strada attraverso un sotterraneo composto da stanze di tipo diverso — combattimenti, bivi, tesori, incontri con NPC, punti di riposo — con l'obiettivo di raggiungere l'antro finale e sconfiggere il **Drago Rosso Antico**.
 
-Il dungeon è modellato come un grafo aciclico diretto (DAG) in cui alcune stanze presentano un bivio: la scelta della porta porta a rami distinti con nemici e tesori differenti, e in alcuni casi uno dei due rami è un vicolo cieco. I rami convergono poi nell'antro finale, dove si consuma lo scontro conclusivo.
+Il dungeon è modellato come un grafo aciclico diretto (DAG) in cui alcune stanze presentano un bivio: la scelta della porta porta a rami distinti con nemici e tesori differenti. I rami convergono poi nell'antro finale, dove si consuma lo scontro conclusivo.
 
 **Contesto accademico**
 
@@ -51,7 +51,7 @@ La seconda è che il dungeon crawler era il genere che si sposava meglio con l'i
 - ✅ Persistenza dei dati (JSON, Jackson)
 - ✅ Progettazione aperta all'estensione (desktop → mobile/web, nuovi tipi di stanza, nuovi `SaveManager`)
 - ✅ Rispetto dei principi SOLID
-- ✅ Test automatici (JUnit 5, oltre 95 test)
+- ✅ Test automatici (JUnit 5, oltre 120 test)
 - ✅ README + Wiki + dichiarazione di uso dell'IA
 
 ---
@@ -119,7 +119,7 @@ Nelle stanze di **combattimento** i comandi cambiano:
 | ⚔  **Attacca** | Infligge danno pari ad attacco base + bonus arma, mitigato dalla difesa nemica |
 | 🛡  **Difenditi** | Riduce il danno del prossimo colpo nemico |
 | 🧪  **Usa oggetto** | Consuma una pozione dall'inventario (es. recupero HP) |
-| 🏃  **Fuggi** | Tenta la fuga dal combattimento (riesce con probabilità variabile) |
+| 🏃  **Fuggi** | Tenta la fuga dal combattimento (riesce con probabilità variabile), tranne contro il boss finale |
 
 Nei **bivi** vengono proposte due porte, ciascuna con un'etichetta descrittiva. Scegliere una porta porta a un ramo distinto del dungeon:
 
@@ -149,7 +149,7 @@ Il combattimento è deterministico sulla componente di base ma incorpora casuali
 
 - **Attacco** — il danno inflitto è pari a `(attacco_base + bonus_arma) − difesa_bersaglio`, con minimo 0. Il colpo non manca mai, ma un bersaglio molto corazzato può ridurlo a zero.
 - **Difesa** — raddoppia (temporaneamente) la difesa del personaggio per il prossimo turno nemico, utile per attutire un colpo pesante.
-- **Fuga** — tentativo con probabilità del 50% fissa. In caso di fallimento il nemico ottiene un turno gratis.
+- **Fuga** — tentativo con probabilità del 50% fissa (tranne nell'antro del drago nel quale non si può tentare la Fuga). In caso di fallimento il nemico ottiene un turno gratis.
 - **Uso oggetto** — consuma una pozione dall'inventario; l'uso conta come turno del giocatore.
 - **Vittoria** — alla sconfitta del nemico il giocatore ottiene punti esperienza. Al raggiungimento della soglia il livello sale, con bonus su HP massimi, attacco base e difesa base.
 - **Sconfitta** — se gli HP del giocatore scendono a 0 la partita termina e il salvataggio viene cancellato automaticamente.
@@ -839,7 +839,7 @@ Il risultato è un diario leggibile a colpo d'occhio, dove ogni tipo di evento �
 
 ### Panoramica
 
-Il progetto include **95 test automatici** eseguiti tramite **JUnit 5** (`org.junit.jupiter`), distribuiti su 7 classi di test. L'obiettivo non è di raggiungere una copertura al 100% delle linee di codice, ma di avere una **suite di regressione affidabile** sulle parti del codice la cui rottura comprometterebbe la correttezza del gioco: logica del model, meccaniche di combattimento, flusso di salvataggio.
+Il progetto include **122 test automatici** eseguiti tramite **JUnit 5** (`org.junit.jupiter`), distribuiti su 13 classi di test. L'obiettivo non è di raggiungere una copertura al 100% delle linee di codice, ma di avere una **suite di regressione affidabile** sulle parti del codice la cui rottura comprometterebbe la correttezza del gioco: logica del model, meccaniche di combattimento, flusso di salvataggio.
 
 ### Suite di test
 
@@ -852,7 +852,13 @@ Il progetto include **95 test automatici** eseguiti tramite **JUnit 5** (`org.ju
 | `CombatTest` | 17 | Combattimento completo: turni, vittoria, sconfitta, fuga, transizioni di stato |
 | `DungeonTest` | 21 | Grafo del dungeon: avanzamento, scelte ai bivi, nodi terminali, sequenze di percorsi |
 | `JsonSaveManagerTest` | 14 | Salvataggio e caricamento su file: round-trip di `GameState`, `hasSave`, `delete`, gestione errori I/O |
-| **Totale** | **95** | |
+| `DefendActionTest` | 4 | Effetto di `DefendAction` dentro `Combat`: difesa raddoppiata per un solo colpo nemico, `isDefensive` solo per l'azione di difesa |
+| `GameTest` | 5 | Facade `Game`: fuga rifiutata nell'antro del boss, fuga possibile nelle stanze normali, errore fuori dal combattimento, round-trip `exportState`/`fromState`, oggetto sconosciuto nel salvataggio |
+| `TreasureRoomTest` | 5 | `TreasureRoom`: auto-equip di un'arma migliore con messaggio, arma peggiore non equipaggiata, pozione raccolta, inventario pieno, stanza già saccheggiata |
+| `RestRoomTest` | 4 | `RestRoom`: cura fino alla soglia, nessun effetto sopra la soglia, un solo utilizzo, soglia non valida rifiutata |
+| `NpcRoomTest` | 4 | `NpcRoom`: dono con probabilità 1.0 (con `Random` iniettato), nessun dono con probabilità 0.0, seconda visita senza dono, probabilità non valida rifiutata |
+| `InventoryTest` | 5 | `Inventory`: stato iniziale, capienza massima, rimozione, vista non modificabile, argomenti non validi |
+| **Totale** | **122** | |
 
 ### Strategia di testing
 

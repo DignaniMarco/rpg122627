@@ -48,7 +48,7 @@ La documentazione estesa del progetto è nella **[Wiki del repository](https://g
 - Applicazione dei principi SOLID
 - Persistenza su JSON tramite Jackson
 - Interfaccia grafica JavaFX, sprite, sfondi tematici
-- Strategia di test (95 test JUnit 5)
+- Strategia di test (122 test JUnit 5)
 - Estendibilità verso mobile/web/CLI
 - Dichiarazione estesa sull'uso dell'IA
 - Credits e risorse
