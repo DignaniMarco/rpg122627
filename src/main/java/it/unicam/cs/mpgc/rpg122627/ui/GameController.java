@@ -361,6 +361,7 @@ public class GameController {
                 view.setEnemySpriteByName(en.getName());
                 view.setEnemyPanelVisible(true);
                 view.showCombatButtons();
+                view.getFleeButton().setDisable(!game.getCurrentRoom().allowsFlee());
             }
             case VICTORY -> {
                 view.setEnemyPanelVisible(false);
