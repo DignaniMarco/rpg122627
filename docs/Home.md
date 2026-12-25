@@ -117,9 +117,9 @@ Nelle stanze di **combattimento** i comandi cambiano:
 | Comando | Effetto |
 |---|---|
 | ⚔  **Attacca** | Infligge danno pari ad attacco base + bonus arma, mitigato dalla difesa nemica |
-| 🛡  **Difenditi** | Riduce il danno del prossimo colpo nemico |
+| 🛡  **Difenditi** | Raddoppia la difesa contro il prossimo colpo nemico |
 | 🧪  **Usa oggetto** | Consuma una pozione dall'inventario (es. recupero HP) |
-| 🏃  **Fuggi** | Tenta la fuga dal combattimento (riesce con probabilità variabile), tranne contro il boss finale |
+| 🏃  **Fuggi** | Tenta la fuga dal combattimento (riesce con probabilità del 50%), tranne contro il boss finale |
 
 Nei **bivi** vengono proposte due porte, ciascuna con un'etichetta descrittiva. Scegliere una porta porta a un ramo distinto del dungeon:
 
@@ -149,7 +149,7 @@ Il combattimento è deterministico sulla componente di base ma incorpora casuali
 
 - **Attacco** — il danno inflitto è pari a `(attacco_base + bonus_arma) − difesa_bersaglio`, con minimo 0. Il colpo non manca mai, ma un bersaglio molto corazzato può ridurlo a zero.
 - **Difesa** — raddoppia (temporaneamente) la difesa del personaggio per il prossimo turno nemico, utile per attutire un colpo pesante.
-- **Fuga** — tentativo con probabilità del 50% fissa (tranne nell'antro del drago nel quale non si può tentare la Fuga). In caso di fallimento il nemico ottiene un turno gratis.
+- **Fuga** — tentativo con probabilità del 50% fissa (tranne nell'antro del drago nel quale non si può tentare la Fuga). In caso di fallimento il combattimento prosegue e il nemico attacca.
 - **Uso oggetto** — consuma una pozione dall'inventario; l'uso conta come turno del giocatore.
 - **Vittoria** — alla sconfitta del nemico il giocatore ottiene punti esperienza. Al raggiungimento della soglia il livello sale, con bonus su HP massimi, attacco base e difesa base.
 - **Sconfitta** — se gli HP del giocatore scendono a 0 la partita termina e il salvataggio viene cancellato automaticamente.
@@ -174,8 +174,8 @@ Il dungeon è composto da **7 tipologie di stanza**, ciascuna con uno sfondo tem
 | **ChoiceRoom** | Bivio | Mostra due porte etichettate; la scelta determina il ramo da esplorare |
 | **CombatRoom** | Stanza dei combattimenti | Inizia un combattimento a turni contro un nemico specifico |
 | **TreasureRoom** | Camera del tesoro | Un oggetto viene aggiunto all'inventario (e se migliore equipaggiato automaticamente) |
-| **NpcRoom** | Stanza del mercante | Un NPC dona al giocatore un oggetto |
-| **RestRoom** | Camera del riposo | Il giocatore recupera HP (quantità fissa, non supera gli HP massimi) |
+| **NpcRoom** | Stanza del mercante | Un NPC può donare al giocatore un oggetto (con una certa probabilità) |
+| **RestRoom** | Camera del riposo | Il giocatore recupera HP fino a una soglia percentuale degli HP massimi (solo se è sotto la soglia), una sola volta |
 | **BossRoom** | Antro del Drago | Combattimento finale contro il boss; la vittoria conclude la partita |
 
 ### Bestiario
@@ -184,7 +184,7 @@ Il gioco include **8 nemici combattibili** più **1 NPC non combattente**, distr
 
 - **Ramo destro** (tesori / NPC): *Goblin Esploratore*, *Goblin Guerriero*, *Goblin Capotribù* — difficoltà progressiva
 - **Ramo sinistro** (combattimenti puri): *Lupo Mannaro*, *Orco Bruto*, *Scheletro Guerriero*, *Cavaliere Spettrale* — difficoltà progressiva
-- **NPC non combattente**: *Negoziante Errante* (NpcRoom) — dona un oggetto al giocatore
+- **NPC non combattente**: *Negoziante Errante* (NpcRoom) — può donare un oggetto al giocatore (con una certa probabilità)
 - **Boss finale**: *Drago Rosso Antico* — scontro conclusivo del dungeon
 
 Ogni nemico è caratterizzato da nome, HP massimi, attacco base, difesa base e XP reward alla sconfitta. Il sistema è aperto all'aggiunta di nuovi nemici semplicemente istanziando una nuova entità `Enemy`.
@@ -193,7 +193,7 @@ Ogni nemico è caratterizzato da nome, HP massimi, attacco base, difesa base e X
 
 Il dungeon non è una semplice lista lineare di stanze, ma un **grafo aciclico diretto** (`DAG`): ogni stanza, rappresentata come `DungeonNode`, può avere uno o più nodi successori. Ai bivi la scelta del giocatore determina quale successore viene attivato. I rami del DAG convergono infine nell'antro del drago.
 
-Il dungeon di base conta 18 nodi distribuiti tra i due rami, bilanciati in modo che il gioco sia **completabile da entrambe le vie** (nessun ramo porta a un vicolo cieco senza ritorno). L'auto-equipaggiamento nelle stanze del tesoro garantisce che il giocatore arrivi al boss finale con un setup adeguato anche se non apre mai manualmente il pannello Equipaggiamento.
+Il dungeon di base conta 18 nodi distribuiti tra i due rami, bilanciati in modo che il gioco sia **completabile da entrambe le vie** (entrambi i rami portano all'antro finale). L'auto-equipaggiamento nelle stanze del tesoro garantisce che il giocatore arrivi al boss finale con un setup adeguato anche se non apre mai manualmente il pannello Equipaggiamento.
 
 ### Salvataggio e ripresa
 
@@ -221,7 +221,7 @@ L'applicazione adotta il pattern **Model-View-Controller** per separare in modo 
 - **View** (`ui/GameView`) — GUI JavaFX passiva: espone widget e setter, non contiene logica di gioco. Non chiama mai direttamente il model.
 - **Controller** (`ui/GameController`) — ponte tra View e Model: cattura gli input dell'utente dalla View, invoca i metodi della facade `Game`, aggiorna la View in base al nuovo stato.
 
-Questa separazione è stata una delle scelte architetturali più importanti del progetto, perché rende il model **completamente testabile senza JavaFX** (i 95 test JUnit non caricano mai la GUI) e permette, in prospettiva, di sostituire la GUI JavaFX con un'altra tecnologia (mobile, web, console) senza toccare il model.
+Questa separazione è stata una delle scelte architetturali più importanti del progetto, perché rende il model **completamente testabile senza JavaFX** (i 122 test JUnit non caricano mai la GUI) e permette, in prospettiva, di sostituire la GUI JavaFX con un'altra tecnologia (mobile, web, console) senza toccare il model.
 
 ### Albero dei package
 
@@ -350,7 +350,7 @@ Il progetto conta circa 50 file sorgente. Qui descriviamo le entità **architett
 | `Action` | `model.combat` | Azione di combattimento (attacca, difendi, usa oggetto, fuggi). Ciascuna azione sa eseguirsi da sola; aggiungere una nuova azione significa creare una nuova implementazione, non toccare `Combat`. |
 | `Item` | `model.item` | Astrazione di un oggetto dell'inventario (nome + descrizione). Specializzata in `Weapon`, `Armor`, `Consumable`. |
 | `Consumable` | `model.item` | Sub-interfaccia di `Item` per oggetti usabili in combattimento (es. `HealingPotion`). Separa il concetto "oggetto che si tiene nell'inventario" da "oggetto che fa qualcosa quando usato". |
-| `Room` | `model.world` | Stanza del dungeon. Metodi: `getName()`, `getDescription()`, `onEnter(hero)` e, dopo l'estensione grafica, `getBackgroundName()` (default `null`). Le 7 tipologie di stanza del gioco sono tutte implementazioni di quest'interfaccia. |
+| `Room` | `model.world` | Stanza del dungeon. Metodi: `getName()`, `getDescription()`, `onEnter(hero)` e, come metodi di default, `getBackgroundName()` (`null`, aggiunto con l'estensione grafica) e `allowsFlee()` (`true`; solo `BossRoom` lo ridefinisce a `false`). Le 7 tipologie di stanza del gioco sono tutte implementazioni di quest'interfaccia. |
 | `SaveManager` | `persistence` | Astrazione del meccanismo di persistenza: `save()`, `load()`, `hasSave()`, `delete()`. L'implementazione corrente usa JSON; un'eventuale implementazione SQLite non richiederebbe modifiche al resto del codice. |
 
 ### Classi principali del Model
@@ -369,7 +369,7 @@ Il progetto conta circa 50 file sorgente. Qui descriviamo le entità **architett
 
 **`DungeonNode`** — singolo nodo del DAG. Contiene un identificatore, una `Room`, e la lista dei nodi successori. Nei nodi con una sola uscita l'avanzamento è lineare; nei nodi con due uscite (bivi) la scelta richiede una `ChoiceOption`.
 
-**`Inventory`** — contenitore di `Item` con capienza fissa (20). Supporta aggiunta, rimozione, controllo di presenza, iterazione. Non conosce il concetto di equipaggiamento (quello lo gestisce `Hero`).
+**`Inventory`** — contenitore di `Item` con capienza fissa (20). Supporta aggiunta, rimozione, controllo di capienza e lettura non modificabile degli oggetti. Non conosce il concetto di equipaggiamento (quello lo gestisce `Hero`).
 
 ### Classi di infrastruttura
 
@@ -426,7 +426,7 @@ Il pattern Strategy è presente in **tre punti chiave** del progetto, perché in
 
 **1. Azioni di combattimento (`model.combat.Action`)**
 
-L'interfaccia `Action` dichiara un unico metodo `execute(actor, target)`. Le implementazioni concrete sono `AttackAction`, `DefendAction`, `UseItemAction`, `FleeAction`. La classe `Combat` lavora su `Action` senza sapere di che tipo si tratti.
+L'interfaccia `Action` dichiara `execute(actor, target)` e `getName()`, più il metodo di default `isDefensive()`. Le implementazioni concrete sono `AttackAction`, `DefendAction`, `UseItemAction`, `FleeAction`. La classe `Combat` lavora su `Action` senza sapere di che tipo si tratti.
 
 > *Beneficio*: aggiungere una nuova azione (es. "SpecialAttack") richiede solo di creare una nuova classe che implementi `Action`, senza modificare `Combat`, `Hero` o `Enemy`.
 
@@ -438,7 +438,7 @@ L'interfaccia `Room` espone `onEnter(hero)` che restituisce un `RoomEvent`. Le 7
 
 **3. Comportamento dei nemici (`model.behavior.EnemyBehavior`)**
 
-L'interfaccia `EnemyBehavior` definisce come un nemico sceglie la propria azione durante il turno. Le implementazioni concrete sono `AggressiveBehavior` (attacca sempre), `DefensiveBehavior` (alterna attacco e difesa), `BossBehavior` (comportamento più complesso per il drago).
+L'interfaccia `EnemyBehavior` definisce come un nemico sceglie la propria azione durante il turno. Le implementazioni concrete sono `AggressiveBehavior` (attacca sempre), `DefensiveBehavior` (attacca con cautela: sotto il 50% degli HP infligge solo metà del danno), `BossBehavior` (comportamento più complesso per il drago).
 
 > *Beneficio*: lo stesso tipo di nemico può avere comportamenti diversi solo cambiando la strategia che gli viene passata al costruttore.
 
@@ -547,6 +547,7 @@ Altri esempi:
 - Nuovi tipi di stanza (es. `TrapRoom`) → implementando `Room`, zero modifiche a `Dungeon`
 - Nuove azioni di combattimento → implementando `Action`, zero modifiche a `Combat`
 - Nuovi comportamenti di nemico → implementando `EnemyBehavior`, zero modifiche a `Enemy`
+- Il metodo di default `allowsFlee()` (che vale `true`) è stato aggiunto allo stesso modo: solo `BossRoom` lo ridefinisce per vietare la fuga, le altre 6 stanze non sono state toccate
 
 ### L — Liskov Substitution Principle (LSP)
 
@@ -566,8 +567,8 @@ Nel progetto il principio è rispettato in ogni gerarchia di tipi:
 
 Nel progetto le interfacce sono piccole e focalizzate su uno specifico ruolo, mai "interfacce-oceano" che espongono decine di metodi.
 
-- **`Action`** espone un unico metodo: `execute(actor, target)`.
-- **`Room`** espone tre metodi essenziali: `getName()`, `getDescription()`, `onEnter(hero)` (+ un default per lo sfondo).
+- **`Action`** espone due metodi, `execute(actor, target)` e `getName()`, più un default (`isDefensive()`).
+- **`Room`** espone tre metodi essenziali: `getName()`, `getDescription()`, `onEnter(hero)` (+ due metodi di default: `getBackgroundName()` per lo sfondo e `allowsFlee()` per la fuga).
 - **`SaveManager`** espone esattamente i quattro metodi che un client della persistenza può volere: `save()`, `load()`, `hasSave()`, `delete()`.
 
 Un esempio particolarmente mirato è la coppia **`Item` / `Consumable`**:
@@ -579,11 +580,11 @@ public interface Item {
 }
 
 public interface Consumable extends Item {
-    void applyEffect(Hero hero);
+    String applyTo(Hero hero);
 }
 ```
 
-Non tutti gli oggetti si possono "usare" (una `Weapon` o un'`Armor` non si consumano), quindi il metodo `applyEffect` **non sta nell'interfaccia `Item`** — sta in `Consumable`. Il controller, quando filtra gli oggetti usabili, filtra per `instanceof Consumable`, e solo quegli oggetti espongono il metodo `applyEffect`. Nessuna classe è costretta a implementare metodi che non le competono.
+Non tutti gli oggetti si possono "usare" (una `Weapon` o un'`Armor` non si consumano), quindi il metodo `applyTo` **non sta nell'interfaccia `Item`** — sta in `Consumable`. Il controller, quando filtra gli oggetti usabili, filtra per `instanceof Consumable`, e solo quegli oggetti espongono il metodo `applyTo`. Nessuna classe è costretta a implementare metodi che non le competono.
 
 ### D — Dependency Inversion Principle (DIP)
 
@@ -873,7 +874,7 @@ public JsonSaveManager(File saveFile)      { this.saveFile = saveFile; ... }
 
 Il costruttore pubblico senza argomenti è quello usato in produzione; quello con `File` iniettabile è usato nei test per redirigere il salvataggio in un file temporaneo.
 
-**Determinismo nei test di combattimento**. `FleeAction` e `AttackAction` dipendono da `Random`, che normalmente rende i test non ripetibili. Nel progetto il `Random` è iniettabile tramite costruttore (anche qui un *test seam* esplicito), e nei test viene passata un'istanza fissa con seed noto, in modo che il risultato sia deterministico e verificabile.
+**Determinismo nei test di combattimento**. `FleeAction` e `NpcRoom` dipendono da `Random`, che normalmente rende i test non ripetibili. Nel progetto il `Random` è iniettabile tramite costruttore (anche qui un *test seam* esplicito), e nei test viene passata un'istanza fissa con seed noto, in modo che il risultato sia deterministico e verificabile.
 
 **Niente test GUI**. Non sono stati scritti test per la View JavaFX. Questa è una scelta consapevole: la `GameView` è *passiva* (contiene solo widget e setter, nessuna logica), quindi testarla significherebbe testare che il codice JavaFX funzioni, cosa già garantita dal framework. Testare il controller richiederebbe mock pesanti della View e un `TestFX` runtime, aggiungendo complessità sproporzionata rispetto al valore. La correttezza della GUI è stata verificata manualmente con sessioni di **playtest end-to-end** su entrambi i rami del dungeon.
 
