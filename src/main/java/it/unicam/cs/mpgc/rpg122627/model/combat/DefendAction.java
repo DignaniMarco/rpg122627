@@ -6,9 +6,9 @@ import it.unicam.cs.mpgc.rpg122627.model.character.Character;
  * Azione difensiva: l'attore salta il proprio attacco per prepararsi
  * a parare quello avversario.
  * <p>
- * In questa versione minimale, l'effetto meccanico sulla difesa non è
- * ancora implementato (richiederebbe uno stato temporaneo sul personaggio);
- * verrà aggiunto quando introdurremo gli effetti di stato.
+ *  L'effetto è applicato da {@link Combat}: l'azione si dichiara difensiva
+ *  ({@link #isDefensive()}) e la difesa dell'eroe raddoppia per il prossimo
+ *  turno del nemico.
  */
 public class DefendAction implements Action {
 
@@ -21,5 +21,10 @@ public class DefendAction implements Action {
     @Override
     public String getName() {
         return "Difenditi";
+    }
+
+    @Override
+    public boolean isDefensive() {
+        return true;
     }
 }

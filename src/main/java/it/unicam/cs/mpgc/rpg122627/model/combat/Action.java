@@ -30,4 +30,12 @@ public interface Action {
      *         (es. "Attacca", "Difenditi")
      */
     String getName();
+
+    /**
+     * @return true se l'azione è difensiva: l'attore raddoppia la propria
+     *         difesa contro il prossimo attacco avversario. Default false.
+     */
+    default boolean isDefensive() {
+        return false;
+    }
 }

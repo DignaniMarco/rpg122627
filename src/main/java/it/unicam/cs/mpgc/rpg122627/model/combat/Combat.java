@@ -23,9 +23,11 @@ import java.util.Objects;
  */
 public class Combat {
 
+    private static final int DEFEND_DEFENSE_MULTIPLIER = 2;
     private final Hero hero;
     private final Enemy enemy;
     private boolean combatEnded;
+    private boolean heroDefending;
 
     public Combat(Hero hero, Enemy enemy) {
         this.hero = Objects.requireNonNull(hero, "hero must not be null");
@@ -70,6 +72,7 @@ public class Combat {
             throw new IllegalStateException("combat is already over");
         }
         ActionResult result = action.execute(hero, enemy);
+        this.heroDefending = action.isDefensive();
         if (result.endsCombat()) {
             this.combatEnded = true;
         }
@@ -88,8 +91,11 @@ public class Combat {
             throw new IllegalStateException("combat is already over");
         }
         int rawDamage = enemy.getBehavior().decideDamage(enemy, hero);
-        int effective = Math.max(0, rawDamage - hero.getDefense());
-        if (effective > 0) {
+        int heroDefense = heroDefending
+                ? hero.getDefense() * DEFEND_DEFENSE_MULTIPLIER
+                : hero.getDefense();
+        this.heroDefending = false;   // la difesa vale solo per un colpo
+        int effective = Math.max(0, rawDamage - heroDefense);        if (effective > 0) {
             hero.takeDamage(effective);
         }
         String message = "%s %s e infligge %d danni.".formatted(
