@@ -10,8 +10,8 @@ import java.util.Objects;
  * Azione che usa un oggetto consumabile dall'inventario dell'eroe.
  * <p>
  * Il consumabile viene applicato all'eroe e rimosso dall'inventario.
- * Questa azione è pensata esclusivamente per l'eroe: lanciare se chiamata
- * con un attore che non sia un {@link Hero}.
+ * Questa azione è pensata esclusivamente per l'eroe: lancia un'eccezione se chiamata con un
+ * attore che non sia un {@link Hero}.
  */
 public class UseItemAction implements Action {
 

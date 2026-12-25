@@ -170,7 +170,7 @@ public class Hero extends AbstractCharacter {
      * partita, l'XP si guadagna solo con {@link #gainExperience(int)}.
      *
      * @param level      livello da ripristinare (>= 1)
-     * @param experience XP residua verso il livello successivo (0 <= xp < 100)
+     * @param experience XP residua verso il livello successivo (0 <= xp < {@value #XP_PER_LEVEL})
      */
     public void restoreFromSave(int level, int experience) {
         if (level < 1) {

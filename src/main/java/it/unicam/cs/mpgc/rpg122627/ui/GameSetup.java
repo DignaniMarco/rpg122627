@@ -15,7 +15,7 @@ import java.util.List;
  * Costruttore di partita: fornisce l'eroe iniziale e il dungeon
  * standard del gioco (grafo a forma di Diamond).
  * <p>
- * Il Diamond ha 7 nodi:
+ * Il Diamond ha 7 aree narrative (schema qui sotto), realizzate con 18 nodi:
  * <pre>
  *                   [A] Ingresso
  *                        │
@@ -40,7 +40,7 @@ import java.util.List;
  * Nota: nel modello attuale ogni Room può contenere al massimo un nemico
  * ({@link CombatRoom}); per rappresentare "3 nemici in Sala delle Guardie"
  * usiamo 3 nodi collegati in cascata con lo stesso nome narrativo e
- * nemici diversi. Totale: 12 nemici distinti su 7 "aree" narrative.
+ * nemici diversi. Totale: 8 nemici (3 goblin, 4 sul ramo sinistro, il boss) distribuiti su 18 nodi.
  * <p>
  * Future estensioni naturali: lettura di questa configurazione da file
  * JSON (dungeons.json), rendendo il gioco data-driven senza modificare
@@ -143,7 +143,7 @@ public final class GameSetup {
                         "Scaffali crollati. In mezzo, una pozione luminosa.",
                         new HealingPotion("Pozione Maggiore", 25)));
 
-        // ===== Scorciatoia di cura prima del boss (comune ai due rami) =====
+
         // ===== Stanza di riposo prima del boss (comune ai due rami) =====
         DungeonNode fRest = new DungeonNode("Fr",
                 new RestRoom("Santuario del Pellegrino",
